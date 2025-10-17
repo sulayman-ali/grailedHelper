@@ -1,0 +1,19 @@
+{
+  "name": "grailedhelper",
+  "version": "1.0.0",
+  "description": "A Chrome extension that enhances your shopping experience on Grailed",
+  "main": "content.js",
+  "scripts": {
+    "build": "esbuild src/content.ts --outfile=dist/content.js --bundle --format=esm && esbuild src/popup.ts --outfile=dist/popup.js --bundle --format=esm && esbuild src/toast.ts --outfile=dist/toast.js --bundle --format=esm",
+    "typecheck": "tsc --noEmit",
+    "dev": "npm run build -- --sourcemap"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/chrome": "^0.1.24",
+    "esbuild": "^0.25.11",
+    "typescript": "^5.9.3"
+  }
+}

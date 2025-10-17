@@ -1,4 +1,6 @@
-function showToast(message, duration = 3000, type = 'success') {
+type ToastType = 'success' | 'error';
+
+function showToast(message: string, duration: number = 3000, type: ToastType = 'success'): void {
     // Create toast element
     const toast = document.createElement('div');
     const baseStyles = `
@@ -21,12 +23,12 @@ function showToast(message, duration = 3000, type = 'success') {
         ? `
             background-color: rgba(74, 222, 128, 0.2);
             border: 1px solid rgba(74, 222, 128, 0.3);
-            color: #166534;
+            color:rgb(152, 164, 157);
         ` 
         : `
             background-color: rgba(248, 113, 113, 0.2);
             border: 1px solid rgba(248, 113, 113, 0.3);
-            color: #991b1b;
+            color:rgb(168, 143, 143);
         `;
     
     toast.style.cssText = baseStyles + typeStyles;

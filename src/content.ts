@@ -1,24 +1,24 @@
-import { showToast } from './toast.js';
+import { showToast } from './toast';
 
-function scrapeAndSortListings() {
+function scrapeAndSortListings(): void {
     console.log("Scraping listings...");
     // window.scrollTo(0,0); // reset back to top of page # TODO: remove this
-    const listingsContainer = document.querySelector('.fitting-room-wrapper');
+    const listingsContainer = document.querySelector('.fitting-room-wrapper') as HTMLElement | null;
     if (!listingsContainer) {
         console.error("Listings container not found!");
         return;
     }
 
-    const listings = Array.from(document.querySelectorAll('.carousel-listing-item'));
+    const listings = Array.from(document.querySelectorAll('.carousel-listing-item')) as HTMLElement[];
     console.log(`Found ${listings.length} listings`);
 
     // Instead of cloning, store the original elements and their prices
-    const sortedListings = listings.map((listing, index) => {
-        const priceElement = listing.querySelector('[class^="Money-module__root"]');
-        const priceText = priceElement ? priceElement.innerText.trim() : 'N/A';
+    const sortedListings = listings.map((listing) => {
+        const priceElement = listing.querySelector('[class^="Money-module__root"]') as HTMLElement | null;
+        const priceText = priceElement ? (priceElement.innerText || '').trim() : 'N/A';
         const price = parseFloat(priceText.replace(/[^0-9.-]+/g, "")) || 0;
 
-        return { element: listing, price: price };
+        return { element: listing, price: price } as { element: HTMLElement; price: number };
     });
 
     sortedListings.sort((a, b) => a.price - b.price);
@@ -26,8 +26,8 @@ function scrapeAndSortListings() {
 
     try {
         // Reorder elements without clearing the container
-        sortedListings.forEach(item => {
-            listingsContainer.appendChild(item.element);
+        sortedListings.forEach((item) => {
+            listingsContainer!.appendChild(item.element);
         });
         showToast('🔃 Listings sorted by price!', 3000, 'success');
     } catch (exc) {
@@ -36,7 +36,7 @@ function scrapeAndSortListings() {
     }
 }
 
-function scrollToBottom(callback) {
+function scrollToBottom(callback: () => void): void {
     let lastHeight = document.body.scrollHeight;
     console.log("Scrolling to bottom");
     console.log("lastHeight", lastHeight);
@@ -65,14 +65,14 @@ function setupPaginationObserver() {
 
     let isSorting = false;  // Add flag to prevent recursive sorting
 
-    const observer = new MutationObserver((mutations) => {
+    const observer = new MutationObserver((mutations: MutationRecord[]) => {
         // Skip if we're currently sorting
         if (isSorting) return;
 
         // Check if new listings were added
         const hasNewListings = mutations.some(mutation => 
-            Array.from(mutation.addedNodes).some(node => 
-                node.classList && node.classList.contains('carousel-listing-item')
+            Array.from(mutation.addedNodes).some((node: Node) => 
+                (node as HTMLElement).classList && (node as HTMLElement).classList.contains('carousel-listing-item')
             )
         );
 
@@ -94,7 +94,7 @@ function setupPaginationObserver() {
 }
 
 // Modify the message listener to setup the observer when sorting is first triggered
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((request: { action?: string }, _sender, sendResponse) => {
     if (request.action === 'scrape') { 
         scrapeAndSortListings();
         setupPaginationObserver();  // Start watching for new items
